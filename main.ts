@@ -101,9 +101,12 @@ await runBars({
     // Phase 2: after 240 minutes of bar time, invest all cash once and hold.
     if (batch.t - firstT >= INVEST_AFTER_MS) {
       if (!invested) {
-        invested = true;
         const minNotional = BigInt(state.hello.fees.min_notional_quote_units);
         if (state.cash >= minNotional) {
+          // Mark invested only when the buy actually goes out: if cash is
+          // ever below the minimum here, retry on a later bar instead of
+          // giving up the dev-gate position for the whole window.
+          invested = true;
           const buy: BuyInput = {
             side: 'buy',
             symbol: SYMBOL,
